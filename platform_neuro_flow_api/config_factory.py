@@ -6,6 +6,7 @@ import pathlib
 
 from apolo_events_client import EventsClientConfig
 from apolo_kube_client import KubeClientAuthType, KubeConfig
+from neuro_admin_client import parse_admin_base_url
 from yarl import URL
 
 from alembic.config import Config as AlembicConfig
@@ -37,6 +38,7 @@ class EnvironConfigFactory:
             postgres=self.create_postgres(),
             events=self.create_events(),
             enable_docs=enable_docs,
+            platform_admin_url=self._get_platform_admin_url(),
         )
 
     def _create_server(self) -> ServerConfig:
@@ -53,6 +55,10 @@ class EnvironConfigFactory:
         url = URL(self._environ["NP_NEURO_FLOW_API_PLATFORM_API_URL"])
         token = self._environ["NP_NEURO_FLOW_API_PLATFORM_AUTH_TOKEN"]
         return PlatformApiConfig(url=url, token=token)
+
+    def _get_platform_admin_url(self) -> URL | None:
+        value = self._environ.get("NP_NEURO_FLOW_API_PLATFORM_ADMIN_URL")
+        return parse_admin_base_url(value) if value else None
 
     def create_postgres(self) -> PostgresConfig:
         try:

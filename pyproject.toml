@@ -34,6 +34,7 @@ greenlet = "3.5.6"
 apolo-events-client = ">=25.10,<27.0"
 apolo-kube-client = ">=25.12,<27.0"
 tenacity = "^9.1.4"
+neuro-admin-client = "26.12.3"
 
 [tool.poetry.scripts]
 platform-neuro-flow-api = "platform_neuro_flow_api.api:main"

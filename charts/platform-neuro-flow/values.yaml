@@ -75,6 +75,7 @@ sentry: {}
 
 platform:
   authUrl: http://platform-auth:8080
+  adminUrl: ""
   apiUrl: http://platform-api:8080
   eventsUrl: http://platform-events:8080/apis/events
   token: {}
