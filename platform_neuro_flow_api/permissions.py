@@ -26,11 +26,15 @@ async def check_permissions(
     username = await check_authorized(request)
     alternatives = [permission] if isinstance(permission, Permission) else permission
     try:
-        if any("?" in perm.uri or "#" in perm.uri for perm in alternatives):
-            raise ValueError("Permission URIs must not contain a query or fragment.")
-        requested = [AdminPermission(perm.uri, perm.action) for perm in alternatives]
-        missing = await admin_client.get_missing_user_permissions(username, requested)
-    except (ClientError, TimeoutError, ValueError, KeyError, TypeError) as exc:
+        requested = [
+            AdminPermission.from_raw_uri(perm.uri, perm.action) for perm in alternatives
+        ]
+        if not requested:
+            raise web.HTTPForbidden()
+        missing = await admin_client.get_missing_required_permissions(
+            username, [requested]
+        )
+    except (ClientError, TimeoutError, ValueError) as exc:
         status = exc.status if isinstance(exc, ClientResponseError) else None
         logger.warning(
             "Admin permission check failed (%s, HTTP status %s)",
@@ -39,7 +43,7 @@ async def check_permissions(
         )
         raise web.HTTPBadGateway() from exc
 
-    if all(perm in missing for perm in requested):
+    if missing:
         raise web.HTTPForbidden()
 
 
@@ -67,7 +71,7 @@ async def get_admin_permissions_tree(
                         part, ClientAccessSubTreeView("deny", {})
                     )
                 node.action = "read"
-    except (ClientError, TimeoutError, ValueError, KeyError, TypeError) as exc:
+    except (ClientError, TimeoutError, ValueError) as exc:
         status = exc.status if isinstance(exc, ClientResponseError) else None
         logger.warning(
             "Admin permission listing failed (%s, HTTP status %s)",

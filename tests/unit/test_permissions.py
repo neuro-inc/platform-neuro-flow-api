@@ -65,8 +65,7 @@ async def make_client(
 @pytest.mark.parametrize(
     ("missing", "status"),
     [
-        ([BY_ID], 200),
-        ([BY_NAME], 200),
+        ([], 200),
         ([BY_ID, BY_NAME], 403),
         (ClientConnectionError("private upstream error"), 502),
     ],
@@ -81,14 +80,14 @@ async def test_project_check_with_admin(
     auth.get_user.return_value.name = "alice"
     admin = AsyncMock(spec=AdminClient)
     if isinstance(missing, ClientConnectionError):
-        admin.get_missing_user_permissions.side_effect = missing
+        admin.get_missing_required_permissions.side_effect = missing
     else:
-        admin.get_missing_user_permissions.return_value = missing
+        admin.get_missing_required_permissions.return_value = missing
 
     async with await make_client(in_memory_storage, auth, admin) as client:
         response = await client.get(f"/projects/{PROJECT.id}")
         assert response.status == 401
-        admin.get_missing_user_permissions.assert_not_awaited()
+        admin.get_missing_required_permissions.assert_not_awaited()
 
         response = await client.get(f"/projects/{PROJECT.id}", headers=USER_HEADERS)
         assert response.status == status
@@ -98,8 +97,8 @@ async def test_project_check_with_admin(
             assert "private upstream error" not in await response.text()
     auth.get_user.assert_awaited_once_with("alice", token=USER_TOKEN)
     auth.get_missing_permissions.assert_not_awaited()
-    admin.get_missing_user_permissions.assert_awaited_once_with(
-        "alice", [BY_ID, BY_NAME]
+    admin.get_missing_required_permissions.assert_awaited_once_with(
+        "alice", [[BY_ID, BY_NAME]]
     )
 
 
@@ -172,7 +171,7 @@ async def test_project_creation_checks_parent_write(
     uri = "flow://cluster/org/project"
     required = [Permission(uri, "write")]
     auth_required = [AuthPermission(uri, "write")]
-    admin.get_missing_user_permissions.side_effect = [required, []]
+    admin.get_missing_required_permissions.side_effect = [required, []]
     auth.get_missing_permissions.side_effect = [auth_required, []]
     data = {
         "name": PROJECT.name,
@@ -191,13 +190,13 @@ async def test_project_creation_checks_parent_write(
         assert (await response.json())["owner"] == "alice"
 
     if admin_enabled:
-        assert admin.get_missing_user_permissions.await_count == 2
-        admin.get_missing_user_permissions.assert_awaited_with("alice", required)
+        assert admin.get_missing_required_permissions.await_count == 2
+        admin.get_missing_required_permissions.assert_awaited_with("alice", [required])
         auth.get_missing_permissions.assert_not_awaited()
     else:
         assert auth.get_missing_permissions.await_count == 2
         auth.get_missing_permissions.assert_awaited_with("alice", auth_required)
-        admin.get_missing_user_permissions.assert_not_awaited()
+        admin.get_missing_required_permissions.assert_not_awaited()
 
 
 async def test_listing_failure_returns_bad_gateway_before_streaming(
