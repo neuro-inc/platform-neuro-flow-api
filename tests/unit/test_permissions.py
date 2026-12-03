@@ -20,7 +20,7 @@ from platform_neuro_flow_api.api import (
     handle_exceptions,
 )
 from platform_neuro_flow_api.config_factory import EnvironConfigFactory
-from platform_neuro_flow_api.permissions import ADMIN_CLIENT
+from platform_neuro_flow_api.permissions import ADMIN_CLIENT, check_permissions
 from platform_neuro_flow_api.storage.base import Project
 from platform_neuro_flow_api.storage.in_memory import InMemoryStorage
 
@@ -100,6 +100,27 @@ async def test_project_check_with_admin(
     admin.get_missing_required_permissions.assert_awaited_once_with(
         "alice", [[BY_ID, BY_NAME]]
     )
+
+
+async def test_empty_alternative_group_denies_without_calling_admin() -> None:
+    auth = AsyncMock(spec=AuthClient)
+    auth.is_anonymous_access_allowed = False
+    auth.get_user.return_value.name = "alice"
+    admin = AsyncMock(spec=AdminClient)
+
+    async def handler(request: web.Request) -> web.Response:
+        await check_permissions(request, [])
+        return web.Response()
+
+    app = web.Application()
+    app[ADMIN_CLIENT] = cast(AdminClient, admin)
+    await setup_security(app, cast(AuthClient, auth))
+    app.router.add_get("/", handler)
+
+    async with TestClient(TestServer(app)) as client:
+        response = await client.get("/", headers=USER_HEADERS)
+        assert response.status == 403
+    admin.get_missing_required_permissions.assert_not_awaited()
 
 
 @pytest.mark.parametrize("admin_enabled", [False, True])
