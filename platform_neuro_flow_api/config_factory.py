@@ -6,6 +6,7 @@ import pathlib
 
 from apolo_events_client import EventsClientConfig
 from apolo_kube_client import KubeClientAuthType, KubeConfig
+from neuro_admin_client import parse_admin_base_url
 from yarl import URL
 
 from alembic.config import Config as AlembicConfig
@@ -57,19 +58,7 @@ class EnvironConfigFactory:
 
     def _get_platform_admin_url(self) -> URL | None:
         value = self._environ.get("NP_NEURO_FLOW_API_PLATFORM_ADMIN_URL")
-        if not value:
-            return None
-
-        message = "Platform Admin URL must use HTTP or HTTPS and include a host."
-        try:
-            url = URL(value)
-        except ValueError:
-            raise ValueError(message) from None
-        if url.scheme not in ("http", "https") or not url.raw_host:
-            raise ValueError(message)
-        if url.raw_user is not None or url.raw_password is not None:
-            raise ValueError("Platform Admin URL must not contain credentials.")
-        return url
+        return parse_admin_base_url(value) if value else None
 
     def create_postgres(self) -> PostgresConfig:
         try:
