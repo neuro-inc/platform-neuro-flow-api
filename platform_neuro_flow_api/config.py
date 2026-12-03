@@ -59,3 +59,4 @@ class Config:
     watchers: WatchersConfig = WatchersConfig()
     events: EventsClientConfig | None = None
     enable_docs: bool = False
+    platform_admin_url: URL | None = field(default=None, repr=False)

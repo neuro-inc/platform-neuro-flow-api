@@ -40,7 +40,8 @@ from aiohttp.web_exceptions import (
 from aiohttp_security import check_authorized
 from apolo_api_client import ApiClient as PlatformApiClient
 from marshmallow import ValidationError
-from neuro_auth_client import AuthClient, Permission, check_permissions
+from neuro_admin_client import AdminClient
+from neuro_auth_client import AuthClient, Permission
 from neuro_auth_client.security import AuthScheme, setup_security
 from neuro_logging import (
     init_logging,
@@ -52,6 +53,7 @@ from platform_neuro_flow_api.identity import untrusted_user
 
 from .config import Config, PlatformAuthConfig
 from .config_factory import EnvironConfigFactory
+from .permissions import ADMIN_CLIENT, check_permissions, get_admin_permissions_tree
 from .postgres import make_async_engine
 from .project_deleter import ProjectDeleter
 from .schema import (
@@ -142,10 +144,12 @@ class ProjectAccessMixin:
     async def _check_project_access(
         self, request: aiohttp.web.Request, project: Project, *, write: bool
     ) -> None:
-        if write:
-            await check_permissions(request, [self._get_project_write_perms(project)])
-        else:
-            await check_permissions(request, [self._get_project_read_perms(project)])
+        permissions = (
+            self._get_project_write_perms(project)
+            if write
+            else self._get_project_read_perms(project)
+        )
+        await check_permissions(request, permissions)
 
     async def _get_project(
         self, request: aiohttp.web.Request, project_id: str, *, write: bool
@@ -280,7 +284,11 @@ class ProjectsApiHandler(ProjectAccessMixin):
                 tree_prefix += f"/{org_name}"
             if org_name is not sentinel and owner is not None:
                 tree_prefix += f"/{owner}"
-        tree = await self.auth_client.get_permissions_tree(username, tree_prefix)
+        admin_client = request.config_dict.get(ADMIN_CLIENT)
+        if admin_client is None:
+            tree = await self.auth_client.get_permissions_tree(username, tree_prefix)
+        else:
+            tree = await get_admin_permissions_tree(admin_client, username, tree_prefix)
 
         projects = (
             project
@@ -347,13 +355,11 @@ class ProjectsApiHandler(ProjectAccessMixin):
         project_data = schema.load(data)
         await check_permissions(
             request,
-            [
-                self._get_projects_write_perm(
-                    project_name=project_data.project_name,
-                    cluster_name=project_data.cluster,
-                    org_name=project_data.org_name,
-                )
-            ],
+            self._get_projects_write_perm(
+                project_name=project_data.project_name,
+                cluster_name=project_data.cluster,
+                org_name=project_data.org_name,
+            ),
         )
         try:
             project = await self.storage.projects.create(project_data)
@@ -1990,6 +1996,14 @@ async def create_app(config: Config) -> aiohttp.web.Application:
             auth_client = await exit_stack.enter_async_context(
                 create_auth_client(config.platform_auth)
             )
+
+            if config.platform_admin_url is not None:
+                app[ADMIN_CLIENT] = await exit_stack.enter_async_context(
+                    AdminClient(
+                        base_url=config.platform_admin_url,
+                        service_token=config.platform_auth.token,
+                    )
+                )
 
             logger.info("Initializing SQLAlchemy engine")
             engine = make_async_engine(config.postgres)

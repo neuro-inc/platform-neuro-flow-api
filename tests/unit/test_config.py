@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import ANY
 
+import pytest
+
 from apolo_kube_client import KubeClientAuthType, KubeConfig
 from yarl import URL
 
@@ -56,3 +58,23 @@ def test_create() -> None:
         ),
         enable_docs=True,
     )
+
+
+def test_admin_url_is_optional(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("NP_NEURO_FLOW_API_PLATFORM_AUTH_URL", "http://auth")
+    monkeypatch.setenv("NP_NEURO_FLOW_API_PLATFORM_AUTH_TOKEN", "service-token")
+    monkeypatch.setenv("NP_NEURO_FLOW_API_PLATFORM_API_URL", "http://api")
+    monkeypatch.setenv("NP_NEURO_FLOW_API_K8S_API_URL", "http://kubernetes")
+    key = "NP_NEURO_FLOW_API_PLATFORM_ADMIN_URL"
+    monkeypatch.setenv(key, "")
+    assert EnvironConfigFactory().create().platform_admin_url is None
+
+    monkeypatch.setenv(key, "http://platform-admin:8080/apis/admin/v1")
+    assert EnvironConfigFactory().create().platform_admin_url == URL(
+        "http://platform-admin:8080/apis/admin/v1"
+    )
+
+    monkeypatch.setenv(key, "http://user:password@platform-admin")
+    with pytest.raises(ValueError, match="must not contain credentials") as exc:
+        EnvironConfigFactory().create()
+    assert "password" not in str(exc.value)

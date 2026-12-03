@@ -37,6 +37,7 @@ class EnvironConfigFactory:
             postgres=self.create_postgres(),
             events=self.create_events(),
             enable_docs=enable_docs,
+            platform_admin_url=self._get_platform_admin_url(),
         )
 
     def _create_server(self) -> ServerConfig:
@@ -53,6 +54,22 @@ class EnvironConfigFactory:
         url = URL(self._environ["NP_NEURO_FLOW_API_PLATFORM_API_URL"])
         token = self._environ["NP_NEURO_FLOW_API_PLATFORM_AUTH_TOKEN"]
         return PlatformApiConfig(url=url, token=token)
+
+    def _get_platform_admin_url(self) -> URL | None:
+        value = self._environ.get("NP_NEURO_FLOW_API_PLATFORM_ADMIN_URL")
+        if not value:
+            return None
+
+        message = "Platform Admin URL must use HTTP or HTTPS and include a host."
+        try:
+            url = URL(value)
+        except ValueError:
+            raise ValueError(message) from None
+        if url.scheme not in ("http", "https") or not url.raw_host:
+            raise ValueError(message)
+        if url.raw_user is not None or url.raw_password is not None:
+            raise ValueError("Platform Admin URL must not contain credentials.")
+        return url
 
     def create_postgres(self) -> PostgresConfig:
         try:
