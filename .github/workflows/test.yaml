@@ -15,11 +15,13 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version-file: .python-version
-    - name: Install uv
+    - &setup_uv
+      name: Install uv
       uses: astral-sh/setup-uv@v7
       with:
         enable-cache: false
-    - name: Install Poetry
+    - &install_poetry
+      name: Install Poetry
       run: |
         poetry_bin="$RUNNER_TEMP/poetry/bin"
         uv venv --seed --python "$(command -v python)" "$RUNNER_TEMP/poetry"
@@ -57,16 +59,8 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version-file: .python-version
-    - name: Install uv
-      uses: astral-sh/setup-uv@v7
-      with:
-        enable-cache: false
-    - name: Install Poetry
-      run: |
-        poetry_bin="$RUNNER_TEMP/poetry/bin"
-        uv venv --seed --python "$(command -v python)" "$RUNNER_TEMP/poetry"
-        uv pip install --python "$poetry_bin/python" "poetry==$(awk '/python-poetry\/poetry/{f=1} f && /rev:/{gsub(/[^0-9.]/,"",$2); print $2; exit}' .pre-commit-config.yaml)"
-        echo "$poetry_bin" >> "$GITHUB_PATH"
+    - *setup_uv
+    - *install_poetry
     - name: Setup Python dependencies cache
       uses: actions/cache@v6
       with:
@@ -101,16 +95,8 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version-file: .python-version
-    - name: Install uv
-      uses: astral-sh/setup-uv@v7
-      with:
-        enable-cache: false
-    - name: Install Poetry
-      run: |
-        poetry_bin="$RUNNER_TEMP/poetry/bin"
-        uv venv --seed --python "$(command -v python)" "$RUNNER_TEMP/poetry"
-        uv pip install --python "$poetry_bin/python" "poetry==$(awk '/python-poetry\/poetry/{f=1} f && /rev:/{gsub(/[^0-9.]/,"",$2); print $2; exit}' .pre-commit-config.yaml)"
-        echo "$poetry_bin" >> "$GITHUB_PATH"
+    - *setup_uv
+    - *install_poetry
     - name: Setup Python dependencies cache
       uses: actions/cache@v6
       with:
@@ -151,16 +137,8 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version-file: .python-version
-    - name: Install uv
-      uses: astral-sh/setup-uv@v7
-      with:
-        enable-cache: false
-    - name: Install Poetry
-      run: |
-        poetry_bin="$RUNNER_TEMP/poetry/bin"
-        uv venv --seed --python "$(command -v python)" "$RUNNER_TEMP/poetry"
-        uv pip install --python "$poetry_bin/python" "poetry==$(awk '/python-poetry\/poetry/{f=1} f && /rev:/{gsub(/[^0-9.]/,"",$2); print $2; exit}' .pre-commit-config.yaml)"
-        echo "$poetry_bin" >> "$GITHUB_PATH"
+    - *setup_uv
+    - *install_poetry
     - name: Setup Python dependencies cache
       uses: actions/cache@v6
       with:
