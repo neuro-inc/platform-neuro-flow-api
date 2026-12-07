@@ -11,8 +11,11 @@ jobs:
       with:
         ref: ${{ github.event.pull_request.head.sha }}
         fetch-depth: 0
-    - name: Setup Python and Poetry
-      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@9c1f332ece63d033941b2083ec8e11c1e7bfad42
+    - &setup_python_poetry
+      name: Setup Python and Poetry
+      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@2fae05ec9b1d1f1f93e3699df4dadc83d8b0eaad
+      with:
+        poetry-version: '2.5.2'
     - name: Cache pre-commit hooks
       uses: actions/cache@v6
       with:
@@ -34,8 +37,7 @@ jobs:
       with:
         ref: ${{ github.event.pull_request.head.sha }}
         fetch-depth: 0
-    - name: Setup Python and Poetry
-      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@9c1f332ece63d033941b2083ec8e11c1e7bfad42
+    - *setup_python_poetry
     - name: Cache pre-commit hooks
       uses: actions/cache@v6
       with:
@@ -59,8 +61,7 @@ jobs:
     steps:
     - name: Checkout commit
       uses: actions/checkout@v7
-    - name: Setup Python and Poetry
-      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@9c1f332ece63d033941b2083ec8e11c1e7bfad42
+    - *setup_python_poetry
     - name: Cache pre-commit hooks
       uses: actions/cache@v6
       with:
@@ -90,15 +91,7 @@ jobs:
     steps:
     - name: Checkout commit
       uses: actions/checkout@v7
-    - name: Setup Python and Poetry
-      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@9c1f332ece63d033941b2083ec8e11c1e7bfad42
-    - name: Cache pre-commit hooks
-      uses: actions/cache@v6
-      with:
-        path: ~/.cache/pre-commit
-        key: pre-commit|py3.9|${{ hashFiles('.pre-commit-config.yaml') }}
-    - name: Install dependencies
-      run: make setup
+    - *setup_python_poetry
     - name: Build Docker image
       run: make docker_build
     - name: Upload image artifact
