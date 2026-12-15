@@ -33,7 +33,7 @@ sqlalchemy = ">=1.4.54,<2.0"
 yarl = "1.25.1"
 greenlet = "3.5.6"
 apolo-events-client = ">=25.10,<27.0"
-apolo-kube-client = ">=25.12,<27.0"
+apolo-kube-client = ">=26.12.3,<27.0"
 tenacity = "^9.1.4"
 neuro-admin-client = "26.12.5"
 

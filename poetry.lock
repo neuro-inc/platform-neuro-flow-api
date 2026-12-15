@@ -337,23 +337,23 @@ pytest = ["pytest (>=8.4.1)", "pytest-aiohttp (>=1.1.0)", "pytest-asyncio (>=1.0
 
 [[package]]
 name = "apolo-kube-client"
-version = "25.12.2"
+version = "26.12.3"
 description = "Apolo internal client for kubernetes API"
 optional = false
 python-versions = "<4.0,>=3.13"
 groups = ["main"]
 files = [
-    {file = "apolo_kube_client-25.12.2-py3-none-any.whl", hash = "sha256:a8a852b2f04051851c1e83cbe275213b26e784401a3a59c113bfe8384e4fe484"},
-    {file = "apolo_kube_client-25.12.2.tar.gz", hash = "sha256:4c11bbc4d87e26d7972c74a3e9cc3ecfbd99d3dd4cfd8eec4e7855cc9de6a5f5"},
+    {file = "apolo_kube_client-26.12.3-py3-none-any.whl", hash = "sha256:66cbfb0018e51438317fea702374d26847f5e431abea11eda6444d6501fcf0c3"},
+    {file = "apolo_kube_client-26.12.3.tar.gz", hash = "sha256:7d51fd48e1649d0e21c3ba21ca2fcfd09d907773f5a1a434842ac4a308845546"},
 ]
 
 [package.dependencies]
-aiohttp = ">=3.12.9"
-cachetools = ">=5.3.3"
-multidict = ">=6"
-pydantic = ">=2.12.3,<3.0.0"
-pyyaml = ">=6.0.3,<7.0.0"
-yarl = ">=1.20"
+aiohttp = ">=3.14.5"
+cachetools = ">=8.0.5"
+multidict = ">=7.2.1"
+pydantic = ">=2.14.4,<3.0.0"
+pyyaml = ">=6.0.4,<7.0.0"
+yarl = ">=1.25.1"
 
 [[package]]
 name = "ast-serialize"
@@ -718,14 +718,14 @@ cffi = {version = ">=1.17.0", markers = "python_version >= \"3.13\""}
 
 [[package]]
 name = "cachetools"
-version = "8.0.2"
+version = "8.0.5"
 description = "Extensible memoizing collections and decorators"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "cachetools-8.0.2-py3-none-any.whl", hash = "sha256:502bf3c17c6e35d78ccdaa70da8c7001b28634541f5cde0dee33c93bb252277d"},
-    {file = "cachetools-8.0.2.tar.gz", hash = "sha256:30ac523adfc118b51d2b2e7bad8a0ddb31370dfe2700c7f10ca224f36ccf81e0"},
+    {file = "cachetools-8.0.5-py3-none-any.whl", hash = "sha256:bfde872a3964b249d4d8ff61a426010e44b2fa95c1984685831f84ceb678dca6"},
+    {file = "cachetools-8.0.5.tar.gz", hash = "sha256:cc2dbc2ee6c37e275b479eb2d3600582ac084a2018c19d2365be32f039264300"},
 ]
 
 [[package]]
@@ -3619,4 +3619,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14,<3.15"
-content-hash = "37906322aee0b2c0ed44458d5a137ca2a250716ed1c8552274d47db4fdf6fc38"
+content-hash = "5caae26313ff3a54c18ba7c767e62f4ce88cbb152543a60ae6412d01117fb378"
