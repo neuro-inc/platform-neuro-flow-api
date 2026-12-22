@@ -13,7 +13,7 @@ jobs:
         fetch-depth: 0
     - &setup_python_poetry
       name: Setup Python and Poetry
-      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@v26.12.0
+      uses: neuro-inc/reuse/.github/actions/setup-python-poetry@v26.12.1
       with:
         poetry-version: '2.5.2'
     - name: Cache pre-commit hooks
