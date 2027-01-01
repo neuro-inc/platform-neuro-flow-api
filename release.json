@@ -1,0 +1,10 @@
+{
+  "source_revision": "fcd3533ad1f52a429fa567745e690366ffea239e",
+  "chart_version": "27.1.0-dev.53168162427",
+  "charts": [
+    {
+      "name": "platform-neuro-flow",
+      "sha256": "a64626652b0f4437f67ced57dc7ff8717af97fcb76df79668058a4a4fe88ba1b"
+    }
+  ]
+}

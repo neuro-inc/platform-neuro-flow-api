@@ -1,0 +1,6 @@
+dependencies:
+- name: postgres-db-init-script
+  repository: https://neuro-inc.github.io/helm-charts
+  version: 1.0.11
+digest: sha256:f0774b64ec248d4af682b3e592796f36931eb0419449deae0221917c4dddca13
+generated: "2025-04-11T10:12:19.45269904+02:00"

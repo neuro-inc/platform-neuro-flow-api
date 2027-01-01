@@ -1,0 +1,9 @@
+apiVersion: v2
+appVersion: 27.1.0-dev.53168162427
+dependencies:
+- name: postgres-db-init
+  repository: https://neuro-inc.github.io/helm-charts
+  version: 1.2.19
+description: Neu.ro flow service
+name: platform-neuro-flow
+version: 27.1.0-dev.53168162427
